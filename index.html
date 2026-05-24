@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>36개월 미만 무료입장 가능한 곳 · 전국 122곳</title>
+<meta name="description" content="36개월 미만 영유아 무료입장 가능한 전국 122곳을 지도와 함께 한눈에. 지역·가격·시설별 필터 지원.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="36개월 미만 무료입장 가능한 곳 · 전국 122곳">
+<meta property="og:description" content="아기와 함께 가기 좋은 전국 122곳을 지도·필터·검색으로 둘러보세요. 어른 평균 입장료, 무료 장소 10곳 포함.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff7a8a'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='900'%3E36%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<style>
+:root{
+  --bg:#fdf6f0; --card:#ffffff; --ink:#2d2a32; --muted:#7a7380;
+  --accent:#ff7a8a; --accent2:#7bc6a4; --accent3:#ffb866; --accent4:#7aa6e0;
+  --line:#f0e6dd; --shadow:0 4px 16px rgba(60,40,40,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif;}
+.container{max-width:1280px;margin:0 auto;padding:32px 24px 80px}
+header{margin-bottom:32px}
+.eyebrow{display:inline-block;background:var(--accent);color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.5px}
+h1{margin:12px 0 6px;font-size:36px;font-weight:900;letter-spacing:-.5px}
+.subtitle{color:var(--muted);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:24px 0 32px}
+.stat{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow)}
+.stat .label{font-size:13px;color:var(--muted);font-weight:500}
+.stat .value{font-size:32px;font-weight:900;margin-top:4px}
+.stat .unit{font-size:14px;color:var(--muted);font-weight:500;margin-left:4px}
+.stat.s1 .value{color:var(--accent)}
+.stat.s2 .value{color:var(--accent2)}
+.stat.s3 .value{color:var(--accent3)}
+.stat.s4 .value{color:var(--accent4)}
+.section{background:var(--card);border-radius:16px;padding:24px;box-shadow:var(--shadow);margin-bottom:24px}
+.section h2{margin:0 0 16px;font-size:18px;font-weight:700}
+.section h2 .hint{font-weight:400;font-size:13px;color:var(--muted);margin-left:8px}
+#map{height:500px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #999}
+.legend-ring{width:14px;height:14px;border-radius:50%;background:#fff;border:2px dashed #999}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;gap:12px;cursor:pointer;padding:4px 6px;border-radius:8px;transition:background .15s}
+.bar-row:hover{background:#fbf2ec}
+.bar-row.active{background:#fde4e8}
+.bar-label{font-weight:700;font-size:14px}
+.bar-track{height:22px;background:#f5ece4;border-radius:6px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:6px;transition:width .5s ease}
+.bar-count{text-align:right;font-size:13px;color:var(--muted);font-weight:600}
+.filters{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.filter-group{display:flex;flex-direction:column;gap:6px}
+.filter-group label{font-size:12px;color:var(--muted);font-weight:600}
+.search-input{padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;min-width:240px;background:#fff}
+.search-input:focus{outline:none;border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:inherit}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;font-size:13px;font-weight:600;padding-bottom:8px}
+.toggle input{accent-color:var(--accent2);width:18px;height:18px}
+.price-range{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.price-range input{accent-color:var(--accent)}
+.result-count{color:var(--muted);font-size:14px;margin:8px 0 16px;font-weight:600}
+.result-count strong{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--card);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;transition:transform .15s,box-shadow .15s;cursor:pointer}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(60,40,40,.1)}
+.card-region{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.card-region .dot{width:8px;height:8px;border-radius:50%}
+.card-name{font-size:17px;font-weight:700;line-height:1.3;margin:2px 0 4px}
+.card-features{font-size:13px;color:#5a525e;line-height:1.5;flex:1}
+.card-meta{display:flex;gap:12px;align-items:center;padding-top:8px;border-top:1px dashed var(--line);margin-top:6px}
+.card-price{font-size:15px;font-weight:800;color:var(--accent)}
+.card-price.free{color:var(--accent2)}
+.card-parking{font-size:12px;color:var(--muted);margin-left:auto;text-align:right}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:12px}
+.popup-name{font-weight:700;font-size:14px;margin-bottom:4px}
+.popup-meta{font-size:11px;color:#666;margin-bottom:6px}
+.popup-features{font-size:12px;color:#444;line-height:1.4;margin-bottom:6px}
+.popup-price{font-weight:700;color:#ff7a8a}
+.popup-price.free{color:#7bc6a4}
+@media (max-width:640px){
+  h1{font-size:26px}
+  .container{padding:20px 16px 60px}
+  .stat .value{font-size:24px}
+  #map{height:380px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="eyebrow">아기와 함께 가는 곳</span>
+    <h1>36개월 미만 무료입장 가능한 곳</h1>
+    <p class="subtitle">전국 122곳 · 지역별로 둘러보고 가격·시설을 한눈에 비교해보세요</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat s1"><div class="label">총 장소</div><div class="value" id="stat-total">0<span class="unit">곳</span></div></div>
+    <div class="stat s2"><div class="label">어른도 무료</div><div class="value" id="stat-free">0<span class="unit">곳</span></div></div>
+    <div class="stat s3"><div class="label">평균 어른 요금</div><div class="value" id="stat-avg">0<span class="unit">원</span></div></div>
+    <div class="stat s4"><div class="label">지역 수</div><div class="value" id="stat-regions">0<span class="unit">개</span></div></div>
+  </div>
+
+  <div class="section">
+    <h2>지도에서 보기 <span class="hint">마커 클릭 또는 클러스터 확대 · 아래 필터와 연동</span></h2>
+    <div id="map"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#ff7a8a"></div>정확한 위치 (74곳)</div>
+      <div class="legend-item"><div class="legend-ring"></div>시군구 중심좌표 (48곳)</div>
+      <div class="legend-item" style="margin-left:auto">OpenStreetMap 기반</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>지역별 분포 <span class="hint">막대 클릭으로 필터링</span></h2>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <div class="filters">
+    <div class="filter-group" style="flex:1;min-width:240px">
+      <label>검색</label>
+      <input type="text" class="search-input" id="search" placeholder="장소명, 시군구, 키워드로 검색...">
+    </div>
+    <div class="filter-group">
+      <label>지역</label>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="filter-group">
+      <label>최대 어른 요금</label>
+      <div class="price-range">
+        <input type="range" id="price" min="0" max="70000" step="5000" value="70000" style="width:160px">
+        <span id="price-label">제한 없음</span>
+      </div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="free-only">
+      <span>무료만 보기</span>
+    </label>
+  </div>
+
+  <div class="result-count" id="result-count"></div>
+  <div class="grid" id="grid"></div>
+
+  <footer>2026.05 기준 · 어른 요금은 입장료, 36개월 미만 영유아는 무료 입장 · 좌표는 OpenStreetMap Nominatim 기반</footer>
+</div>
+
+<script>
+const DATA = [{"region":"서울","district":"강남구","name":"코엑스 아쿠아리움","features":"실내 수족관 (8개월 아기띠 관람 강력 추천!)","priceRaw":"35000","price":35000,"parking":"4시간 4,800원","lat":37.5131846,"lng":127.0586092,"geoSrc":"name"},{"region":"서울","district":"강북구","name":"북서울꿈의숲 전망대","features":"자연/관람 (경사형 엘리베이터 및 산책로)","priceRaw":"0","price":0,"parking":"무료","lat":37.6396,"lng":127.0257,"geoSrc":"district"},{"region":"서울","district":"강서구","name":"서울식물원","features":"식물원 관람 (온실, 주재원)","priceRaw":"5000","price":5000,"parking":"5분당 150원","lat":37.5710656,"lng":126.8346641,"geoSrc":"name"},{"region":"서울","district":"광진구","name":"서울상상나라","features":"어린이 복합 체험관 (대형 실내 오감 놀이터)","priceRaw":"4000","price":4000,"parking":"10분당 300원","lat":37.5507529,"lng":127.0776369,"geoSrc":"name"},{"region":"서울","district":"노원구","name":"서울시립과학관","features":"과학, 각종 전시 관람","priceRaw":"0","price":0,"parking":"5분당 150원","lat":37.6418659,"lng":127.0772692,"geoSrc":"name"},{"region":"서울","district":"송파구","name":"롯데월드 어드벤처","features":"테마파크 (실내외 어트랙션, 퍼레이드 관람)","priceRaw":"67000","price":67000,"parking":"3시간 무료","lat":37.5110774,"lng":127.0981905,"geoSrc":"name"},{"region":"서울","district":"송파구","name":"롯데월드 아쿠아리움","features":"실내 수족관 (벨루가 및 대형 수조 터널)","priceRaw":"35000","price":35000,"parking":"4시간 4,800원","lat":37.5136468,"lng":127.1051485,"geoSrc":"name"},{"region":"서울","district":"송파구","name":"키자니아 서울","features":"직업 체험관(단 36개월 미만 체험은 불가)","priceRaw":"20000","price":20000,"parking":"3시간 무료","lat":37.5109369,"lng":127.0964062,"geoSrc":"name"},{"region":"서울","district":"영등포구","name":"영등포 씨랄라 워터파크","features":"실내 워터파크 (사계절 미온수 유아풀 운영)","priceRaw":"50000","price":50000,"parking":"6시간 무료","lat":37.5263,"lng":126.8962,"geoSrc":"district"},{"region":"서울","district":"용산구","name":"국립중앙박물관 어린이박물관","features":"오감 체험 (예약제, 영유아 맞춤형 전통 체험)","priceRaw":"0","price":0,"parking":"30분 900원","lat":37.5238304,"lng":126.9783367,"geoSrc":"name"},{"region":"서울","district":"용산구","name":"남산서울타워 전망대","features":"랜드마크 관람 (서울 시내 전경 조망)","priceRaw":"29000","price":29000,"parking":"근처 공영주차장 이용","lat":37.5384,"lng":126.9654,"geoSrc":"district"},{"region":"경기","district":"가평군","name":"아침고요수목원","features":"수목원 산책 (계절별 꽃축제 및 피톤치드 힐링)","priceRaw":"11000","price":11000,"parking":"무료","lat":37.7417282,"lng":127.3520162,"geoSrc":"name"},{"region":"경기","district":"고양시","name":"아쿠아플라넷 일산","features":"수족관/동물원 (실내 복합형이라 날씨 무관)","priceRaw":"39000","price":39000,"parking":"3시간 무료","lat":37.6639187,"lng":126.7556899,"geoSrc":"name"},{"region":"경기","district":"고양시","name":"고양어린이박물관","features":"기획, 상설전시 다수","priceRaw":"5000","price":5000,"parking":"1시간 1,000원","lat":37.6294458,"lng":126.8310388,"geoSrc":"name"},{"region":"경기","district":"고양시","name":"아쿠아필드고양","features":"워터파크, 찜질스파","priceRaw":"48000","price":48000,"parking":"무료","lat":37.6581862,"lng":126.8319452,"geoSrc":"district"},{"region":"경기","district":"과천시","name":"서울랜드","features":"테마파크 (동선이 평탄해 유모차 끌기 좋음)","priceRaw":"52000","price":52000,"parking":"무료","lat":37.4340909,"lng":127.0202634,"geoSrc":"name"},{"region":"경기","district":"과천시","name":"원더파크","features":"핑크퐁, 미디어놀이, AR 동물도감 등","priceRaw":"22000","price":22000,"parking":"2시간 4,000원","lat":37.4289037,"lng":126.9881655,"geoSrc":"district"},{"region":"경기","district":"과천시","name":"국립과천과학관","features":"과학박물관","priceRaw":"4000","price":4000,"parking":"정액 5,000원","lat":37.4385264,"lng":127.0062002,"geoSrc":"name"},{"region":"경기","district":"광명시","name":"광명동굴","features":"공룡탐험전 진행 중","priceRaw":"10000","price":10000,"parking":"3,000원~","lat":37.4268147,"lng":126.8655162,"geoSrc":"name"},{"region":"경기","district":"부천시","name":"플레이아쿠아리움","features":"실내 수족관 (희귀 동물 및 수중 인어 공연)","priceRaw":"27000","price":27000,"parking":"2시간 무료","lat":37.5002406,"lng":126.7440409,"geoSrc":"name"},{"region":"경기","district":"부천시","name":"한국만화박물관","features":"다양한 만화기획 전시와 교육프로그램","priceRaw":"5000","price":5000,"parking":"무료","lat":37.5087778,"lng":126.742141,"geoSrc":"name"},{"region":"경기","district":"부천시","name":"웅진플레이도시","features":"워터파크","priceRaw":"60000","price":60000,"parking":"종일권 8시간 무료","lat":37.4994031,"lng":126.7440606,"geoSrc":"name"},{"region":"경기","district":"수원시","name":"아쿠아플라넷 광교","features":"수족관/동물원 (실내 복합형이라 날씨 무관)","priceRaw":"30000","price":30000,"parking":"2시간 무료","lat":37.2633325,"lng":127.0287472,"geoSrc":"district"},{"region":"경기","district":"안성시","name":"안성팜랜드","features":"목장 체험 (호밀밭, 가축 먹이주기 촉감 체험)","priceRaw":"15000","price":15000,"parking":"무료","lat":36.9919657,"lng":127.1934818,"geoSrc":"name"},{"region":"경기","district":"안성시","name":"글로우사파리","features":"귀여운 판다들과 함께 신비로운 미디어 체험","priceRaw":"15000","price":15000,"parking":"무료","lat":36.9952482,"lng":127.1462753,"geoSrc":"name"},{"region":"경기","district":"안성시","name":"아쿠아필드안성","features":"워터파크, 찜질스파","priceRaw":"48000","price":48000,"parking":"무료","lat":37.007773,"lng":127.279971,"geoSrc":"district"},{"region":"경기","district":"양평군","name":"양평세미원","features":"정원양식, 수생식물 관람","priceRaw":"7000","price":7000,"parking":"무료","lat":37.4916,"lng":127.4875,"geoSrc":"district"},{"region":"경기","district":"여주시","name":"루덴시아","features":"테마파크 (유럽풍 기차·장난감 갤러리 정원)","priceRaw":"27000","price":27000,"parking":"무료","lat":37.4017945,"lng":127.4607895,"geoSrc":"name"},{"region":"경기","district":"용인시","name":"에버랜드","features":"테마파크/사파리 (대규모 동물 교감 및 정원)","priceRaw":"62000","price":62000,"parking":"무료","lat":37.2936423,"lng":127.2077036,"geoSrc":"name"},{"region":"경기","district":"용인시","name":"한국민속촌","features":"전통/체험 (조선시대 마을 재현 및 야외 산책)","priceRaw":"39000","price":39000,"parking":"소형차 2,000원(정액)","lat":37.2594792,"lng":127.1210423,"geoSrc":"name"},{"region":"경기","district":"의정부시","name":"아일랜드캐슬의정부","features":"워터파크","priceRaw":"50000","price":50000,"parking":"무료","lat":37.7380747,"lng":127.0339665,"geoSrc":"district"},{"region":"경기","district":"이천시","name":"이천테르메덴","features":"워터파크","priceRaw":"49000","price":49000,"parking":"무료","lat":37.2808823,"lng":127.4429132,"geoSrc":"district"},{"region":"경기","district":"파주시","name":"퍼스트가든","features":"야외 정원 (화려한 야간 조명 불빛 축제 명소)","priceRaw":"12000","price":12000,"parking":"무료","lat":37.7316412,"lng":126.7941923,"geoSrc":"name"},{"region":"경기","district":"파주시","name":"뮤지엄헤이","features":"1,200평 규모의 미디어 아트 전용","priceRaw":"25000","price":25000,"parking":"3시간 무료","lat":37.7598955,"lng":126.7801502,"geoSrc":"district"},{"region":"경기","district":"포천시","name":"예술정원1999 자연예술테마파크","features":"수족관, 식물원, 정원석","priceRaw":"10000","price":10000,"parking":"무료","lat":37.9244963,"lng":127.2332072,"geoSrc":"name"},{"region":"경기","district":"포천시","name":"어메이징파크","features":"파크 무료입장/ 과학관, 지피라인 탑승 등","priceRaw":"6000","price":6000,"parking":"무료","lat":37.9265862,"lng":127.142189,"geoSrc":"name"},{"region":"경기","district":"하남시","name":"아쿠아필드하남","features":"워터파크, 찜질스파","priceRaw":"48000","price":48000,"parking":"무료","lat":37.5393019,"lng":127.2149406,"geoSrc":"district"},{"region":"경기","district":"화성시","name":"동탄 네이처스케이프","features":"대형 실내 키즈 어드벤처 테마파크","priceRaw":"24500","price":24500,"parking":"3시간 무료","lat":37.1994653,"lng":126.8312632,"geoSrc":"district"},{"region":"인천","district":"강화군","name":"자연사박물관","features":"공룡, 화석 전시","priceRaw":"3000","price":3000,"parking":"무료","lat":37.7946117,"lng":126.4570017,"geoSrc":"name"},{"region":"인천","district":"계양구","name":"인천어린이과학관","features":"과학 체험관 (영유아 전용 무지개마을 놀이터)","priceRaw":"4000","price":4000,"parking":"무료","lat":37.5517155,"lng":126.7395847,"geoSrc":"name"},{"region":"인천","district":"남동구","name":"남동물빛놀이터","features":"야외 물놀이장 (여름 한정 오픈, 100% 예약제)","priceRaw":"5000","price":5000,"parking":"무료","lat":37.4474,"lng":126.7314,"geoSrc":"district"},{"region":"인천","district":"미추홀구","name":"인천어린이박물관","features":"옛 교실 체험, 공룡탐험 전시장, 3D 영상/과학 놀이형 전시","priceRaw":"6000","price":6000,"parking":"종일 2,000원","lat":37.4358691,"lng":126.6915139,"geoSrc":"name"},{"region":"인천","district":"서구","name":"국립생물자원관","features":"자연 박물관 (박제 동물 관람 및 실내 놀이실)","priceRaw":"0","price":0,"parking":"무료","lat":37.5649018,"lng":126.6377483,"geoSrc":"name"},{"region":"인천","district":"중구","name":"영종도 씨사이드파크","features":"야외 공원 (갯벌 체험 및 해안가 레일바이크 산책)","priceRaw":"0","price":0,"parking":"무료","lat":37.4738,"lng":126.6217,"geoSrc":"district"},{"region":"인천","district":"중구","name":"월미바다열차","features":"관광 열차 (월미도를 한눈에 보는 모노레일)","priceRaw":"11,000~14,000","price":11000,"parking":"무료","lat":37.4697105,"lng":126.5978513,"geoSrc":"name"},{"region":"인천","district":"중구","name":"글라이더스 왕산 요트","features":"해양 체험 (아기 전용 구명조끼 완비, 바다 투어)","priceRaw":"21000","price":21000,"parking":"2시간 무료","lat":37.4738,"lng":126.6217,"geoSrc":"district"},{"region":"인천","district":"중구","name":"파라다이스시티 원더박스","features":"실내 테마파크 (밤의 유원지 콘셉트)","priceRaw":"28000","price":28000,"parking":"6시간 무료","lat":37.4366209,"lng":126.4572166,"geoSrc":"name"},{"region":"인천","district":"중구","name":"인스파이어 스플래시베이","features":"워터파크","priceRaw":"33,000~44,000","price":33000,"parking":"10분당 2,000원","lat":37.4738,"lng":126.6217,"geoSrc":"district"},{"region":"강원","district":"강릉시","name":"강릉아르떼뮤지엄","features":"미디어아트 전시관","priceRaw":"19000","price":19000,"parking":"무료","lat":37.7525313,"lng":128.8759523,"geoSrc":"district"},{"region":"강원","district":"속초시","name":"속초아이 대관람차","features":"관광 관람 (속초 해변과 동해바다 한눈에 조망)","priceRaw":"12000","price":12000,"parking":"인근 공영주차장 이용","lat":38.2069574,"lng":128.5913424,"geoSrc":"district"},{"region":"강원","district":"인제군","name":"인제 산촌민속박물관","features":"민속박물관","priceRaw":"0","price":0,"parking":"무료","lat":38.0694,"lng":128.1706,"geoSrc":"district"},{"region":"강원","district":"정선군","name":"하이원 워터월드","features":"대형 워터파크 (유아 전용 실내 미온수 풀 완비)","priceRaw":"64000","price":64000,"parking":"무료","lat":37.2115242,"lng":128.8165285,"geoSrc":"name"},{"region":"강원","district":"춘천시","name":"제이드가든","features":"유럽식 수목원 (숲속 산책로, 아기 유모차 가능)","priceRaw":"11000","price":11000,"parking":"무료","lat":37.8810569,"lng":127.7297641,"geoSrc":"district"},{"region":"강원","district":"춘천시","name":"남이섬","features":"자연/문화 (사계절 산책로 등)","priceRaw":"19000","price":19000,"parking":"12시간 6,000원","lat":37.7917285,"lng":127.525144,"geoSrc":"name"},{"region":"강원","district":"춘천시","name":"레고랜드 ","features":"아시아 최대 레고랜드","priceRaw":"66000","price":66000,"parking":"무료","lat":37.8856858,"lng":127.6992627,"geoSrc":"name"},{"region":"강원","district":"춘천시","name":"해피초원목장","features":"목장체험","priceRaw":"8000","price":8000,"parking":"무료","lat":37.98012,"lng":127.69209,"geoSrc":"name"},{"region":"강원","district":"평창군","name":"오션700 워터파크","features":"실내 워터파크 (알펜시아 리조트 내 유아 풀)","priceRaw":"50000","price":50000,"parking":"무료","lat":37.3705,"lng":128.3903,"geoSrc":"district"},{"region":"강원","district":"평창군","name":"대관령 삼양목장","features":"자연 대목장 (셔틀버스로 이동, 양몰이 관람)","priceRaw":"12000","price":12000,"parking":"무료","lat":37.3705,"lng":128.3903,"geoSrc":"district"},{"region":"강원","district":"홍천군","name":"알파카월드","features":"동물 교감 (알파카가 자유롭게 돌아다니는 목장)","priceRaw":"18000","price":18000,"parking":"무료","lat":37.8266796,"lng":127.8820271,"geoSrc":"name"},{"region":"강원","district":"홍천군","name":"오션월드","features":"대형 워터파크","priceRaw":"60000","price":60000,"parking":"무료","lat":37.6491952,"lng":127.6859369,"geoSrc":"name"},{"region":"충청","district":"단양군","name":"단양 고수동굴","features":"동굴 탐험(천연석회암 종유동굴)","priceRaw":"11000","price":11000,"parking":"종일 3,000원","lat":36.9887326,"lng":128.3816317,"geoSrc":"name"},{"region":"충청","district":"단양군","name":"다누리아쿠아리움","features":"민물고기 수족관 (국내 최대 규모 생태관)","priceRaw":"9000","price":9000,"parking":"2시간 무료","lat":36.9850711,"lng":128.3706342,"geoSrc":"name"},{"region":"충청","district":"당진시","name":"해양테마체험관","features":"바닷속체험 ","priceRaw":"5000","price":5000,"parking":"무료","lat":36.8895,"lng":126.6451,"geoSrc":"district"},{"region":"충청","district":"대전 유성구","name":"대전 엑스포 아쿠아리움","features":"신세계 내부 수족관 (그리스 신화 콘셉트 미디어)","priceRaw":"32000","price":32000,"parking":"2시간 무료","lat":36.3753735,"lng":127.3808242,"geoSrc":"name"},{"region":"충청","district":"대전 중구","name":"대전 오월드","features":"복합 테마파크 (사파리 밴 투어 및 플라워랜드)","priceRaw":"34000","price":34000,"parking":"무료","lat":36.2900212,"lng":127.3949841,"geoSrc":"name"},{"region":"충청","district":"부여군","name":"백제문화단지","features":"역사/체험 (사비성 재현, 전통의상 대여 가능)","priceRaw":"6000","price":6000,"parking":"무료","lat":36.307382,"lng":126.907241,"geoSrc":"name"},{"region":"충청","district":"부여군","name":"부여 아쿠아가든","features":"워터파크","priceRaw":"47000","price":47000,"parking":"무료","lat":36.2756,"lng":126.9099,"geoSrc":"district"},{"region":"충청","district":"서천군","name":"국립생태원","features":"생태 전시관 (전 세계 5대 기후대를 실내 재현)","priceRaw":"5000","price":5000,"parking":"무료","lat":36.0349778,"lng":126.7190077,"geoSrc":"name"},{"region":"충청","district":"세종시","name":"국립세종수목원","features":"도심형 수목원 (대형 온실이 있어 사계절 쾌적)","priceRaw":"5000","price":5000,"parking":"무료","lat":36.4948084,"lng":127.2847166,"geoSrc":"name"},{"region":"충청","district":"아산시","name":"세계꽃식물원","features":"실내 온실 식물원","priceRaw":"10000","price":10000,"parking":"무료","lat":36.7499036,"lng":126.8601361,"geoSrc":"name"},{"region":"충청","district":"예산군","name":"아그로랜드 태신목장","features":"낙농/승마체험","priceRaw":"11000","price":11000,"parking":"무료","lat":36.6809,"lng":126.8499,"geoSrc":"district"},{"region":"충청","district":"옥천군","name":"천상의 정원 수생식물학습원","features":"자연 수목원 (바다와 인접한 수목원 가벼운 산책)","priceRaw":"8000","price":8000,"parking":"무료","lat":36.3061,"lng":127.5713,"geoSrc":"district"},{"region":"충청","district":"천안시","name":"천안홍대용과학관","features":"어린이 맞춤 체험형 과학 전시","priceRaw":"3000","price":3000,"parking":"무료","lat":36.8151,"lng":127.1139,"geoSrc":"district"},{"region":"충청","district":"천안시","name":"상록랜드","features":"테마파크","priceRaw":"29700","price":29700,"parking":"무료","lat":36.8151,"lng":127.1139,"geoSrc":"district"},{"region":"충청","district":"청양군","name":"청양알스프마을","features":"(여름) 물놀이장","priceRaw":"변동","price":0,"parking":"무료","lat":36.4592,"lng":126.8019,"geoSrc":"district"},{"region":"충청","district":"청주시","name":"청남대","features":"역사/산책 (대청호반을 따라 걷는 조용한 산책로)","priceRaw":"5000","price":5000,"parking":"무료","lat":36.4622341,"lng":127.490382,"geoSrc":"name"},{"region":"충청","district":"충주시","name":"스플라스리솜 워터파크","features":"실내 워터파크","priceRaw":"55000","price":55000,"parking":"무료","lat":36.991,"lng":127.9259,"geoSrc":"district"},{"region":"충청","district":"태안군","name":"안면도 쥬라기 박물관","features":"국내 최대의 공룡 진품 화석을 보유한 자연사 박물관","priceRaw":"17000","price":17000,"parking":"무료","lat":36.7456,"lng":126.2979,"geoSrc":"district"},{"region":"전라","district":"고창군","name":"고창 상하농원","features":"동물먹이주기, 농원","priceRaw":"9000","price":9000,"parking":"무료","lat":35.4344,"lng":126.7019,"geoSrc":"district"},{"region":"전라","district":"곡성군","name":"섬진강 기차마을","features":"테마파크 (증기기관차 탑승 및 장미정원 산책)","priceRaw":"5000","price":5000,"parking":"무료","lat":35.2763681,"lng":127.3095352,"geoSrc":"name"},{"region":"전라","district":"광주 북구","name":"광주패밀리랜드","features":"테마파크 (동물원 무료 입장, 열차 타기 놀이)","priceRaw":"6000","price":6000,"parking":"5시간 1,000원","lat":35.2232459,"lng":126.8896708,"geoSrc":"name"},{"region":"전라","district":"담양군","name":"메타프로방스","features":"이국적 마을 (유럽풍 건축물 포토존 및 산책)","priceRaw":"0","price":0,"parking":"무료","lat":35.3219344,"lng":127.0019241,"geoSrc":"name"},{"region":"전라","district":"목포시","name":"목포자연사박물관","features":"지질, 육상생명관, 공룡알둥지 화석관 등","priceRaw":"3000","price":3000,"parking":"무료","lat":34.793092,"lng":126.422458,"geoSrc":"name"},{"region":"전라","district":"목포시","name":"목포해상케이블카","features":"바다 관람 (국내 최장 케이블카, 바닥 크리스탈)","priceRaw":"24000","price":24000,"parking":"3시간 무료","lat":34.7991525,"lng":126.3697088,"geoSrc":"name"},{"region":"전라","district":"무주군","name":"무주 반디랜드","features":"곤충박물관, 천문과학관 관람","priceRaw":"5000","price":5000,"parking":"무료","lat":36.0066,"lng":127.6608,"geoSrc":"district"},{"region":"전라","district":"순천시","name":"순천만국가정원","features":"대정원 (관람차가 있어 아이랑 넓게 돌기 편함)","priceRaw":"10000","price":10000,"parking":"무료","lat":34.9266193,"lng":127.510122,"geoSrc":"name"},{"region":"전라","district":"여수시","name":"아쿠아플라넷 여수","features":"전면 대형 수족관 (벨루가 및 수중 발레 공연)","priceRaw":"37900","price":37900,"parking":"3시간 무료","lat":34.7462815,"lng":127.7486237,"geoSrc":"name"},{"region":"전라","district":"여수시","name":"유월드 루지테마파크","features":"* 테디베어뮤지엄","priceRaw":"13000","price":13000,"parking":"무료","lat":34.7604,"lng":127.6622,"geoSrc":"district"},{"region":"전라","district":"전주시","name":"전주동물원","features":"동물원 (가성비 최고, 유모차 동선 평탄함)","priceRaw":"3000","price":3000,"parking":"무료","lat":35.8560934,"lng":127.1446864,"geoSrc":"name"},{"region":"전라","district":"전주시","name":"전주 전라감영","features":"문화재, 공연","priceRaw":"0","price":0,"parking":"인근 공영주차장 이용","lat":35.8161966,"lng":127.1456884,"geoSrc":"name"},{"region":"전라","district":"전주시","name":"어린이창의체험관","features":"체험하며 창의력을 키울 수 있는 공간","priceRaw":"2000","price":2000,"parking":"무료","lat":35.8242,"lng":127.148,"geoSrc":"district"},{"region":"전라","district":"진도군","name":"쏠비치 진도 인피니티풀","features":"리조트 수영장 (남해 바다가 내려다보이는 풀)","priceRaw":"40000","price":40000,"parking":"무료","lat":34.4865,"lng":126.263,"geoSrc":"district"},{"region":"경상","district":"거제시","name":"거제씨월드","features":"돌고래 체험관 (돌고래 연주 및 직접 만지기 교감)","priceRaw":"29000","price":29000,"parking":"무료","lat":34.8359334,"lng":128.7015988,"geoSrc":"name"},{"region":"경상","district":"경주시","name":"경주월드","features":"테마파크 ","priceRaw":"54000","price":54000,"parking":"카카오T 1일 2,000원","lat":35.8367881,"lng":129.2817197,"geoSrc":"name"},{"region":"경상","district":"경주시","name":"플래시백계림","features":"국내 최초 몰입형 히스토리텔링 미디어아트 뮤지엄","priceRaw":"25000","price":25000,"parking":"4시간 무료","lat":35.8556705,"lng":129.2248811,"geoSrc":"district"},{"region":"경상","district":"경주시","name":"경주뽀로로아쿠아빌리지","features":"국내 최초의 천연 온천수 뽀로로 워터파크","priceRaw":"51000","price":51000,"parking":"무료","lat":35.8556705,"lng":129.2248811,"geoSrc":"district"},{"region":"경상","district":"경주시","name":"경주 동궁원","features":"식물원/버드파크 (대형 깃털 새들과 직접 교감)","priceRaw":"20000","price":20000,"parking":"무료","lat":35.8510017,"lng":129.2629444,"geoSrc":"name"},{"region":"경상","district":"고령군","name":"대가야 역사테마관광지","features":"대가야 문화탐방","priceRaw":"0","price":0,"parking":"무료","lat":35.7258,"lng":128.2632,"geoSrc":"district"},{"region":"경상","district":"김해시","name":"롯데워터파크 김해","features":"워터파크","priceRaw":"56000","price":56000,"parking":"무료","lat":35.1802985,"lng":128.8286066,"geoSrc":"name"},{"region":"경상","district":"대구 달서구","name":"이월드","features":"테마파크 (시즌마다 화려한 꽃축제와 야간 불빛)","priceRaw":"49000","price":49000,"parking":"1일 3,000원","lat":35.8521679,"lng":128.5660265,"geoSrc":"name"},{"region":"경상","district":"대구 동구","name":"대구아쿠아리움","features":"신세계 내부 (토코투투새 먹이주기 체험방)","priceRaw":"29000","price":29000,"parking":"2시간 무료","lat":35.8775214,"lng":128.628187,"geoSrc":"name"},{"region":"경상","district":"문경시","name":"문경에코월드","features":"석탄박물관과 가은오픈세트장, 에코타운, 야외 체험","priceRaw":"10000","price":10000,"parking":"무료","lat":36.5858541,"lng":128.1870612,"geoSrc":"district"},{"region":"경상","district":"부산 해운대구","name":"씨라이프부산아쿠아리움","features":"해운대 수족관 (지하 3층 대형 해저터널)","priceRaw":"32000","price":32000,"parking":"2시간 무료","lat":35.1688889,"lng":129.1387511,"geoSrc":"district"},{"region":"경상","district":"부산 해운대구","name":"해운대 블루라인파크","features":"해변 열차 (미포~송정 바다 기차 여행)","priceRaw":"8000","price":8000,"parking":"2시간 무료","lat":35.1688889,"lng":129.1387511,"geoSrc":"district"},{"region":"경상","district":"예천군","name":"예천 곤충생태원","features":"모노레일, 곤충체험","priceRaw":"5000","price":5000,"parking":"무료","lat":36.658,"lng":128.4541,"geoSrc":"district"},{"region":"경상","district":"울산 남구","name":"울산대공원생태여행관","features":"동물원 등","priceRaw":"2000","price":2000,"parking":"","lat":35.5436,"lng":129.3304,"geoSrc":"district"},{"region":"경상","district":"울산 남구","name":"장생포 고래문화마을","features":"테마마을 (과거 마을 재현, 고래 박물관 연계)","priceRaw":"3000","price":3000,"parking":"무료","lat":35.5056515,"lng":129.3810779,"geoSrc":"name"},{"region":"경상","district":"울산 동구","name":"울산시립어린이테마파크","features":"실내/야외 놀이시설","priceRaw":"3000","price":3000,"parking":"무료","lat":35.5048,"lng":129.4167,"geoSrc":"district"},{"region":"경상","district":"울산 울주군","name":"포니랜드","features":"체험승마, 동물 먹이주기 등","priceRaw":"6000","price":6000,"parking":"무료","lat":35.5223,"lng":129.2424,"geoSrc":"district"},{"region":"경상","district":"창원시","name":"로봇랜드","features":"테마파크 (영유아 놀이기구 가득, 실내 로봇 체험)","priceRaw":"38000","price":38000,"parking":"무료","lat":35.0768908,"lng":128.5866301,"geoSrc":"name"},{"region":"제주","district":"구좌읍","name":"스누피가든","features":"감성 수목원 (넓은 천연 야외 잔디와 만화 포토존)","priceRaw":"19000","price":19000,"parking":"무료","lat":33.4447426,"lng":126.7797014,"geoSrc":"name"},{"region":"제주","district":"서귀포시","name":"테디베어뮤지엄 제주","features":"인형 박물관 (움직이는 대형 테디베어 쇼 관람)","priceRaw":"12000","price":12000,"parking":"무료","lat":33.2503049,"lng":126.4121367,"geoSrc":"name"},{"region":"제주","district":"성산읍","name":"아쿠아플라넷 제주","features":"초대형 수족관 (성산일출봉 뷰 해녀 물질 공연)","priceRaw":"45500","price":45500,"parking":"무료","lat":33.4331979,"lng":126.9274429,"geoSrc":"name"},{"region":"제주","district":"안덕면","name":"신화테마파크","features":"캐릭터 테마파크 (라바 캐릭터 전용 유아존)","priceRaw":"29000","price":29000,"parking":"무료","lat":33.3057735,"lng":126.3134242,"geoSrc":"name"},{"region":"제주","district":"안덕면","name":"카멜리아힐","features":"동백 정원 (가을·겨울 꽃 산책로, 유모차 가능)","priceRaw":"12000","price":12000,"parking":"무료","lat":33.2896315,"lng":126.3698892,"geoSrc":"name"},{"region":"제주","district":"안덕면","name":"제주항공우주박물관","features":"항공우주 체험관","priceRaw":"10000","price":10000,"parking":"무료","lat":33.301742,"lng":126.301838,"geoSrc":"name"},{"region":"제주","district":"애월읍","name":"렛츠런파크 제주","features":"말 테마파크","priceRaw":"2000","price":2000,"parking":"무료","lat":33.409967,"lng":126.392633,"geoSrc":"name"},{"region":"제주","district":"애월읍","name":"아르떼뮤지엄 제주","features":"미디어아트 전시관","priceRaw":"18000","price":18000,"parking":"무료","lat":33.3966097,"lng":126.3448899,"geoSrc":"name"},{"region":"제주","district":"제주시 연동","name":"테마파크툰","features":"실내 복합 테마파크","priceRaw":"18000","price":18000,"parking":"2시간 무료","lat":33.489,"lng":126.4983,"geoSrc":"district"},{"region":"제주","district":"조천읍","name":"제주 에코랜드","features":"기차 테마파크 (숲속 링컨 기차 타고 곶자왈 탐방)","priceRaw":"21000","price":21000,"parking":"무료","lat":33.4608356,"lng":126.6720778,"geoSrc":"name"},{"region":"제주","district":"표선면","name":"제주민속촌","features":"전통 마을 (실제 옛 제주 가옥 재현, 가축 구경)","priceRaw":"15000","price":15000,"parking":"무료","lat":33.3227091,"lng":126.8416229,"geoSrc":"name"},{"region":"제주","district":"한림읍","name":"한림공원","features":"식물원/동물원 (야자수 길, 동굴 탐험, 타조 관람)","priceRaw":"15000","price":15000,"parking":"무료","lat":33.3892925,"lng":126.2402863,"geoSrc":"name"}];
+const REGION_COLORS = {
+  '서울':'#ff7a8a','경기':'#7bc6a4','인천':'#7aa6e0','강원':'#a07ecf',
+  '충청':'#ffb866','전라':'#5cc1bf','경상':'#e67aa6','제주':'#6fc3e8'
+};
+const REGION_ORDER = ['서울','경기','인천','강원','충청','전라','경상','제주'];
+
+const state = { region:'전체', search:'', maxPrice:70000, freeOnly:false };
+
+function fmt(n){ return n.toLocaleString('ko-KR'); }
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+const map = L.map('map', { scrollWheelZoom: false }).setView([36.5, 127.8], 7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 18,
+  attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+map.on('click', () => map.scrollWheelZoom.enable());
+
+let cluster = L.markerClusterGroup({ maxClusterRadius: 45, spiderfyOnMaxZoom: true });
+map.addLayer(cluster);
+
+function makeIcon(color, precise){
+  const fill = precise ? color : '#ffffff';
+  const stroke = color;
+  const dash = precise ? '' : 'stroke-dasharray="3,2"';
+  const html = '<svg width="22" height="22" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg">' +
+    '<circle cx="11" cy="11" r="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.5" ' + dash + '/>' +
+    '</svg>';
+  return L.divIcon({ html, className:'pin-icon', iconSize:[22,22], iconAnchor:[11,11], popupAnchor:[0,-10] });
+}
+
+function makePopup(d){
+  let priceText;
+  if (d.price === 0) priceText = '무료';
+  else if (d.priceRaw.indexOf('~') !== -1) priceText = escapeHtml(d.priceRaw) + '원';
+  else priceText = fmt(d.price) + '원';
+  const priceClass = d.price === 0 ? 'free' : '';
+  return '<div class="popup-name">' + escapeHtml(d.name) + '</div>' +
+    '<div class="popup-meta">' + escapeHtml(d.region) + ' · ' + escapeHtml(d.district) + (d.geoSrc==='district' ? ' <span style="color:#aaa">(대략적 위치)</span>':'') + '</div>' +
+    '<div class="popup-features">' + escapeHtml(d.features) + '</div>' +
+    '<div><span class="popup-price ' + priceClass + '">어른 ' + priceText + '</span> · <span style="color:#888;font-size:11px">주차 ' + escapeHtml(d.parking||'-') + '</span></div>';
+}
+
+function renderMap(){
+  cluster.clearLayers();
+  const list = filtered();
+  list.forEach(d => {
+    if (typeof d.lat !== 'number') return;
+    const color = REGION_COLORS[d.region] || '#999';
+    const m = L.marker([d.lat, d.lng], { icon: makeIcon(color, d.geoSrc==='name') });
+    m.bindPopup(makePopup(d));
+    cluster.addLayer(m);
+  });
+}
+
+function renderStats(){
+  document.getElementById('stat-total').innerHTML = DATA.length + '<span class="unit">곳</span>';
+  const free = DATA.filter(d => d.price === 0).length;
+  document.getElementById('stat-free').innerHTML = free + '<span class="unit">곳</span>';
+  const avg = Math.round(DATA.reduce((s,d) => s+d.price, 0) / DATA.length);
+  document.getElementById('stat-avg').innerHTML = fmt(avg) + '<span class="unit">원</span>';
+  const regions = new Set(DATA.map(d => d.region)).size;
+  document.getElementById('stat-regions').innerHTML = regions + '<span class="unit">개</span>';
+}
+
+function renderBars(){
+  const counts = {};
+  REGION_ORDER.forEach(r => counts[r] = DATA.filter(d => d.region === r).length);
+  const max = Math.max(...Object.values(counts));
+  const wrap = document.getElementById('bars');
+  wrap.innerHTML = REGION_ORDER.map(r => {
+    const c = counts[r];
+    const pct = (c / max * 100).toFixed(1);
+    const active = state.region === r ? 'active' : '';
+    const color = REGION_COLORS[r];
+    return '<div class="bar-row ' + active + '" data-region="' + r + '">' +
+      '<div class="bar-label" style="color:' + color + '">' + r + '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:linear-gradient(90deg,' + color + ',' + color + 'cc)"></div></div>' +
+      '<div class="bar-count">' + c + '곳</div>' +
+    '</div>';
+  }).join('');
+  wrap.querySelectorAll('.bar-row').forEach(el => {
+    el.addEventListener('click', () => {
+      const r = el.dataset.region;
+      state.region = state.region === r ? '전체' : r;
+      renderAll();
+    });
+  });
+}
+
+function renderChips(){
+  const opts = ['전체'].concat(REGION_ORDER);
+  const wrap = document.getElementById('chips');
+  wrap.innerHTML = opts.map(r => {
+    const on = state.region === r ? 'on' : '';
+    return '<button class="chip ' + on + '" data-region="' + r + '">' + r + '</button>';
+  }).join('');
+  wrap.querySelectorAll('.chip').forEach(el => {
+    el.addEventListener('click', () => { state.region = el.dataset.region; renderAll(); });
+  });
+}
+
+function filtered(){
+  return DATA.filter(d => {
+    if (state.region !== '전체' && d.region !== state.region) return false;
+    if (state.freeOnly && d.price !== 0) return false;
+    if (d.price > state.maxPrice) return false;
+    if (state.search){
+      const q = state.search.toLowerCase();
+      const hay = (d.name + ' ' + d.district + ' ' + d.features + ' ' + d.region).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderGrid(){
+  const list = filtered();
+  document.getElementById('result-count').innerHTML = '검색 결과 <strong>' + list.length + '곳</strong>';
+  const grid = document.getElementById('grid');
+  if (list.length === 0){
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">조건에 맞는 장소가 없어요. 필터를 조정해 보세요.</div>';
+    return;
+  }
+  grid.innerHTML = list.map((d,idx) => {
+    const color = REGION_COLORS[d.region] || '#999';
+    const priceClass = d.price === 0 ? 'free' : '';
+    let priceText;
+    if (d.price === 0) priceText = '무료';
+    else if (d.priceRaw.indexOf('~') !== -1) priceText = d.priceRaw + '원';
+    else priceText = fmt(d.price) + '원';
+    return '<div class="card" data-name="' + escapeHtml(d.name) + '">' +
+      '<div class="card-region"><span class="dot" style="background:' + color + '"></span>' + d.region + ' · ' + d.district + '</div>' +
+      '<div class="card-name">' + escapeHtml(d.name) + '</div>' +
+      '<div class="card-features">' + escapeHtml(d.features) + '</div>' +
+      '<div class="card-meta">' +
+        '<div class="card-price ' + priceClass + '">' + priceText + '</div>' +
+        '<div class="card-parking">주차 · ' + escapeHtml(d.parking || '-') + '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  grid.querySelectorAll('.card').forEach(el => {
+    el.addEventListener('click', () => {
+      const name = el.dataset.name;
+      const d = DATA.find(x => x.name === name);
+      if (d && typeof d.lat === 'number'){
+        map.setView([d.lat, d.lng], 14);
+        document.getElementById('map').scrollIntoView({behavior:'smooth', block:'center'});
+      }
+    });
+  });
+}
+
+function renderAll(){ renderBars(); renderChips(); renderGrid(); renderMap(); }
+
+document.getElementById('search').addEventListener('input', e => { state.search = e.target.value; renderGrid(); renderMap(); });
+document.getElementById('free-only').addEventListener('change', e => { state.freeOnly = e.target.checked; renderGrid(); renderMap(); });
+document.getElementById('price').addEventListener('input', e => {
+  state.maxPrice = +e.target.value;
+  document.getElementById('price-label').textContent = state.maxPrice >= 70000 ? '제한 없음' : fmt(state.maxPrice) + '원 이하';
+  renderGrid(); renderMap();
+});
+
+renderStats();
+renderAll();
+</script>
+</body>
+</html>
